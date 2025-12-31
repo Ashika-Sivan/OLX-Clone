@@ -9,7 +9,9 @@ import loading from '../../assets/loading.gif'
 import close from '../../assets/close.svg'
 
 const Sell = (props) => {
+    
     const { toggleModalSell, status, setItems } = props
+    const [errors,setErrors]=useState({})
     const [title, setTitle] = useState('')
     const [category, setCategory] = useState('')
     const [price, setPrice] = useState('');
@@ -44,6 +46,40 @@ const Sell = (props) => {
         }
     }
 
+    const validateForm=()=>{
+        const newErrors={}
+        if(!title.trim()){
+            newErrors.title='Title is Required'
+        }else if(title.trim().length<3){
+            newErrors.title='Title must contain atleast 3 characters'
+        }
+
+         if (!category.trim()) {
+             newErrors.category = "Category is required";
+         }
+
+
+        if(!price.trim()){
+            newErrors.price='Price is Required'
+        }else if(isNaN(price)||Number(price)<0){
+            newErrors.price='Price must be valid number greater than 0'
+        }
+
+          if (!description.trim()) {
+             newErrors.description = "Description is required";
+        } else if (description.trim().length < 10) {
+             newErrors.description = "Description must be at least 10 characters";
+        }
+        if (!image) {
+            newErrors.image = "Image is required";
+        }
+          setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+
+
+
+    }
+
     const handleSubmit = async (event) => {
         event.preventDefault()
 
@@ -52,6 +88,10 @@ const Sell = (props) => {
             console.log('User not authenticated');
             alert('Please login to continue')
             return
+        }
+
+        if(!validateForm()){
+            return;
         }
         // console.log('User authenticated:', auth.user.uid);
 
@@ -193,10 +233,18 @@ const Sell = (props) => {
                         <p className="font-bold text-lg mb-3">Sell Item</p>
 
                         <form onSubmit={handleSubmit}>
-                            <Input setInput={setTitle} placeholder="Title" />
+                              <Input setInput={setTitle} placeholder="Title" />
+                                {errors.title && <p className="text-red-500 text-sm">{errors.title}</p>}
+
                             <Input setInput={setCategory} placeholder="Category" />
-                            <Input setInput={setPrice} placeholder='Price' />
-                            <Input setInput={setDescription} placeholder='Description' />
+                                {errors.category && <p className="text-red-500 text-sm">{errors.category}</p>}
+
+                            <Input setInput={setPrice} placeholder="Price" />
+                                {errors.price && <p className="text-red-500 text-sm">{errors.price}</p>}
+
+                            <Input setInput={setDescription} placeholder="Description" />
+                                {errors.description && <p className="text-red-500 text-sm">{errors.description}</p>}
+
 
                             <div className="pt-2 w-full relative">
                                 {image ? (
@@ -218,6 +266,7 @@ const Sell = (props) => {
                                         </div>
                                     </div>
                                 )}
+                                {errors.image && <p className="text-red-500 text-sm">{errors.image}</p>}
                             </div>
 
                             {submitting ? (
